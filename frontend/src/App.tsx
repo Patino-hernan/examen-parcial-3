@@ -7,12 +7,16 @@ import { Header } from './components/organisms/Header'
 import { ProductContainer } from './features/products/components/ProductContainer'
 import { getProducts } from './features/products/services/products.service'
 import type { ProductsResponse } from './features/products/types'
+import { BrandsContainer } from './features/brands/components/BrandContainer'
+import { getBrands } from './features/brands/services/brands.service'
+import type { BrandsResponse } from './features/brands/types'
 
 const pageSize = 10
 
 function App() {
   const [page, setPage] = useState(1)
   const [response, setResponse] = useState<ProductsResponse | null>(null)
+  const [response1, setResponse2] = useState<BrandsResponse | null>(null)    
   const [isLoading, setIsLoading] = useState(true)
   const [hasError, setHasError] = useState(false)
 
@@ -36,13 +40,43 @@ function App() {
         }
       }
     }
+    
 
     void loadProducts()
     return () => {
       ignoreResult = true
     }
+
+
+    async function loadBrands() {
+      try {
+        const data = await getBrands(page, pageSize)
+
+        if (!ignoreResult) {
+          setResponse(data)
+        }
+      } catch {
+        if (!ignoreResult) {
+          setHasError(true)
+        }
+      } finally {
+        if (!ignoreResult) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+
+    void loadBrands()
+    return () => {
+      ignoreResult = true
+    }
+
   }, [page])
 
+
+
+  
   function changePage(nextPage: number) {
     setIsLoading(true)
     setHasError(false)
